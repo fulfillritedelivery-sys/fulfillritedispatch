@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fulfillrite Tracking Receipt</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9fafb;
+    }
+    .step-active {
+      border-color: #0076CE;
+      background-color: #E6F4FF;
+    }
+    .step-pending {
+      border-color: #d1d5db;
+      background-color: #f3f4f6;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6 bg-gray-50">
+
+  <!-- Logo -->
+  <div class="w-full max-w-3xl flex justify-center mb-6">
+    <img src="https://www.fulfillrite.com/wp-content/uploads/2024/04/Fulfillrite-Logo.svg?ver=v3" 
+         alt="Fulfillrite Logo" class="h-12">
+  </div>
+
+  <!-- Receipt Card -->
+  <div class="w-full max-w-3xl bg-white shadow-lg rounded-xl p-8 border border-gray-200">
+    
+    <!-- Title -->
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Order Tracking Receipt</h2>
+
+    <!-- Details -->
+    <div class="grid md:grid-cols-2 gap-6 mb-6 text-gray-700">
+      <div>
+        <p><span class="font-semibold">Sender:</span> Mark Harmon</p>
+        <p><span class="font-semibold">Recipient Address:</span> 1322 Oaks Road, Wirtz, Virginia 24184</p>
+        <p><span class="font-semibold">Dispatch Date:</span> 30th September</p>
+      </div>
+      <div>
+        <p><span class="font-semibold">Product:</span> Le Creuset Cast Iron Bread Oven</p>
+        <p><span class="font-semibold">Item Worth:</span> $12,000</p>
+        <p><span class="font-semibold">Estimated Arrival:</span> 4th - 5th October</p>
+      </div>
+    </div>
+
+    <!-- Tracking Steps -->
+    <div class="relative">
+      <div class="absolute top-5 left-4 w-1 bg-gray-300 h-[85%]"></div>
+      <div id="steps" class="space-y-6 relative z-10">
+        
+        <!-- Dispatch -->
+        <div class="step step-active flex items-start space-x-4 p-4 rounded-lg border-2">
+          <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white">1</div>
+          <div>
+            <p class="font-bold text-gray-800">Dispatched</p>
+            <p class="text-sm text-gray-500">Banff, Alberta, Canada</p>
+            <p class="text-xs text-gray-400">30th September</p>
+          </div>
+        </div>
+
+        <!-- In Transit -->
+        <div class="step step-pending flex items-start space-x-4 p-4 rounded-lg border-2">
+          <div class="w-6 h-6 rounded-full bg-gray-400 flex items-center justify-center text-white">2</div>
+          <div>
+            <p class="font-bold text-gray-800">In Transit</p>
+            <p class="text-sm text-gray-500">Chicago, Illinois, USA</p>
+            <p class="text-xs text-gray-400">(Current Location)</p>
+          </div>
+        </div>
+
+        <!-- Destination -->
+        <div class="step step-pending flex items-start space-x-4 p-4 rounded-lg border-2">
+          <div class="w-6 h-6 rounded-full bg-gray-400 flex items-center justify-center text-white">3</div>
+          <div>
+            <p class="font-bold text-gray-800">Destination</p>
+            <p class="text-sm text-gray-500">Wirtz, Virginia, USA</p>
+            <p class="text-xs text-gray-400">4th - 5th October</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="mt-8 text-center">
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">Estimated Delivery Countdown</h3>
+      <p id="countdown" class="text-2xl font-bold text-blue-600"></p>
+    </div>
+
+    <!-- Go Back Home Button -->
+    <div class="mt-10 flex justify-center">
+      <button onclick="window.location.href='https://www.fulfillrite.com'"
+              class="px-6 py-3 bg-blue-600 hover:bg-blue-700 transition text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105">
+        Go Back Home
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Countdown Timer (2 days + 6 hours from now)
+    const countdownEl = document.getElementById("countdown");
+    const deliveryDate = new Date(new Date().getTime() + (2 * 24 * 60 * 60 * 1000) + (6 * 60 * 60 * 1000)).getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = deliveryDate - now;
+
+      if (diff <= 0) {
+        countdownEl.textContent = "Delivered!";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      countdownEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Auto-advance steps
+    const steps = document.querySelectorAll(".step");
+    let activeStep = 0;
+
+    function advanceStep() {
+      if (activeStep < steps.length - 1) {
+        steps[activeStep].classList.remove("step-active");
+        steps[activeStep].classList.add("step-pending");
+
+        activeStep++;
+        steps[activeStep].classList.remove("step-pending");
+        steps[activeStep].classList.add("step-active");
+      }
+    }
+
+    setInterval(advanceStep, 15000); // advance every 15s for demo
+  </script>
+</body>
+</html>
